@@ -61,7 +61,7 @@ yarn install
 yarn dev
 ```
 
-Open the local URL printed by Vite. The app is served under the base path `/projects/meadow/` (see [vite.config.ts](vite.config.ts)). Browser audio stays suspended until the first keyboard, mouse, or touch interaction.
+Open the local URL printed by Vite. Browser audio stays suspended until the first keyboard, mouse, or touch interaction.
 
 To type-check, create, and preview a production build:
 
@@ -79,6 +79,17 @@ yarn test:integration   # integration tests only (tests/integration/)
 ```
 
 `yarn build` (which runs `tsc` first, type-checking the tests too) and `yarn test` are the automated checks, followed by a manual smoke test in the browser.
+
+### Deploy to Vercel
+
+Import the repository in Vercel and keep the detected framework as Vite. The included [`vercel.json`](vercel.json) runs `yarn build` and serves the generated `dist/` directory.
+
+No environment variables are required. The app can also be deployed through the Vercel CLI:
+
+```sh
+npx vercel
+npx vercel --prod
+```
 
 ## Controls
 
@@ -98,7 +109,7 @@ Keys are physical key codes, so they stay in the same position on any keyboard l
 Append `?debug` to the application URL:
 
 ```text
-http://localhost:5173/projects/meadow/?debug
+http://localhost:5173/?debug
 ```
 
 Debug mode enables the runtime GUI and Rapier wireframe rendering. The GUI exposes rendering statistics, audio controls, and per-entity folders for the player, sun and shadows, day/night cycle, campfire, wind, and physics debug view.

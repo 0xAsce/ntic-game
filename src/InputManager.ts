@@ -60,4 +60,12 @@ export default class InputManager {
   static isAnyPressed(...codes: KeyCode[]): boolean {
     return codes.some((code) => InputManager.#pressed.has(code));
   }
+
+  static setPressed(code: KeyCode, pressed: boolean): void {
+    if (pressed) {
+      InputManager.#pressed.add(code);
+    } else {
+      InputManager.#pressed.delete(code);
+    }
+  }
 }

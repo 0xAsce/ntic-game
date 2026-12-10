@@ -153,6 +153,16 @@ export default class Player extends Entity {
     return this.#toolLoadout;
   }
 
+  selectTool(id: ToolId): boolean {
+    if (!this.#unlockedTools.has(id)) return false;
+    const tool = TOOLS.find((candidate) => candidate.id === id);
+    if (!tool) return false;
+    this.#selectedTool = tool;
+    this.#toolLoadout = this.#formatToolLoadout();
+    this.#toolHolder?.equip(tool);
+    return true;
+  }
+
   get isUsingTool(): boolean {
     return this.#isUsingTool || this.#toolSwingActive;
   }

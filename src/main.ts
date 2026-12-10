@@ -24,6 +24,7 @@ import GateIntro from "./ui/GateIntro/GateIntro";
 import InteractionPrompt from "./ui/InteractionPrompt/InteractionPrompt";
 import HealthBar from "./ui/HealthBar/HealthBar";
 import ToolLoadout from "./ui/ToolLoadout/ToolLoadout";
+import MobileControls from "./ui/MobileControls/MobileControls";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#canvas");
 if (!canvas) throw new Error("Canvas #canvas not found");
@@ -41,6 +42,7 @@ UIManager.init(uiRoot);
 
 const engine = new Engine({ canvas });
 const player = engine.entities.add(new Player(new Vector3(0, 0, 0)));
+UIManager.add(new MobileControls(player), "bottomRight");
 engine.entities.add(new Campus());
 engine.particles.add(new FootDust(player));
 engine.entities.add(

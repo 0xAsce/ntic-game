@@ -9,6 +9,7 @@ import {
 } from "three";
 import LoaderManager from "../../LoaderManager";
 import type { Tool, ToolId } from "../../entities/Player/tools";
+import { createWeaponModel, disposeWeaponModel } from "../../entities/Player/ToolModel";
 import { COLORS } from "../../colors";
 
 const ICON_SIZE = 128;
@@ -16,7 +17,7 @@ const PADDING = 1.15;
 
 // Tool handles run along -Z with the head in the YZ plane, so a camera on +X sees their
 // profile; tilting around X lays the handle on the diagonal, a slight Y turn adds depth
-const ICON_ROTATION: Record<ToolId, { x: number; y: number }> = {
+const ICON_ROTATION: Partial<Record<ToolId, { x: number; y: number }>> = {
   pickaxe: { x: Math.PI / 4, y: 0.35 },
   axe: { x: Math.PI / 4, y: 0.35 },
   torch: { x: -0.2, y: 0.35 },
@@ -26,7 +27,7 @@ const ICON_ROTATION: Record<ToolId, { x: number; y: number }> = {
 // the HUD does not keep a second WebGL context alive next to the game one
 export function renderToolIcons(
   tools: readonly Tool[],
-): Record<ToolId, string> {
+): Partial<Record<ToolId, string>> {
   const renderer = new WebGLRenderer({ alpha: true, antialias: true });
   renderer.setSize(ICON_SIZE, ICON_SIZE, false);
   renderer.setClearColor(COLORS.black, 0);
@@ -47,8 +48,11 @@ export function renderToolIcons(
 
   for (const tool of tools) {
     // Shares geometry and materials with the cached model: removed, never disposed
-    const object = LoaderManager.instantiate("tools", tool.node);
-    const { x, y } = ICON_ROTATION[tool.id];
+    const object =
+      tool.node === null
+        ? createWeaponModel(tool.id)
+        : LoaderManager.instantiate("tools", tool.node);
+    const { x, y } = ICON_ROTATION[tool.id] ?? { x: Math.PI / 4, y: 0.35 };
     object.rotation.set(x, y, 0, "YXZ");
     object.updateMatrixWorld(true);
 
@@ -69,10 +73,11 @@ export function renderToolIcons(
     renderer.render(scene, camera);
     icons[tool.id] = renderer.domElement.toDataURL("image/png");
     scene.remove(object);
+    if (tool.node === null) disposeWeaponModel(object);
   }
 
   key.dispose();
   renderer.dispose();
   renderer.forceContextLoss();
-  return icons as Record<ToolId, string>;
+  return icons;
 }

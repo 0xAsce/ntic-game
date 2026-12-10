@@ -96,13 +96,7 @@ export default class InteractionManager {
     const actor = InteractionManager.#actor;
     if (!actor) return;
 
-    actor.object.getWorldPosition(InteractionManager.#actorPosition);
-    InteractionManager.#forward
-      .set(0, 0, 1)
-      .applyQuaternion(actor.object.quaternion)
-      .setY(0)
-      .normalize();
-
+    InteractionManager.#prepareActor(actor);
     InteractionManager.#updateFocus(actor);
 
     const focused = InteractionManager.#focused;
@@ -144,13 +138,15 @@ export default class InteractionManager {
 
   static #updateFocus(actor: InteractorSource): void {
     const tool = actor.selectedTool;
+    const usingTool = actor.isUsingTool;
     const current = InteractionManager.#focused;
     if (current) {
       // While the tool is in use the actor is turning towards the target: ignore the angle
-      const minDot = actor.isUsingTool ? -1 : KEEP_ANGLE;
+      const minDot = usingTool ? -1 : KEEP_ANGLE;
       const action = current.findAction(tool);
       if (
         action &&
+        (!usingTool || action.tool !== undefined) &&
         InteractionManager.#score(current, KEEP_RANGE, minDot) !== NO_SCORE
       ) {
         InteractionManager.#setFocus(current, action);
@@ -164,6 +160,7 @@ export default class InteractionManager {
     for (const interactable of InteractionManager.#interactables) {
       const action = interactable.findAction(tool);
       if (!action) continue;
+      if (usingTool && action.tool === undefined) continue;
       const score = InteractionManager.#score(interactable, 1, FOCUS_ANGLE);
       if (score >= bestScore) continue;
       best = interactable;
@@ -216,13 +213,26 @@ export default class InteractionManager {
 
   static readonly #onToolHit = ({ tool }: { tool: ToolId }): void => {
     const actor = InteractionManager.#actor;
+    if (!actor) return;
+
+    // Tool hits fire during the player update, before the regular focus refresh.
+    InteractionManager.#prepareActor(actor);
+    InteractionManager.#updateFocus(actor);
+
     const focused = InteractionManager.#focused;
     const action = InteractionManager.#focusedAction;
-    if (!actor || !focused || action?.tool !== tool) return;
-    // The hit fires during the player's update, before this frame's update() of the manager
-    actor.object.getWorldPosition(InteractionManager.#actorPosition);
+    if (!focused || action?.tool !== tool) return;
     focused.perform(action, InteractionManager.#actorPosition);
   };
+
+  static #prepareActor(actor: InteractorSource): void {
+    actor.object.getWorldPosition(InteractionManager.#actorPosition);
+    InteractionManager.#forward
+      .set(0, 0, 1)
+      .applyQuaternion(actor.object.quaternion)
+      .setY(0)
+      .normalize();
+  }
 
   static readonly #populateDebugFolder = (folder: GUI): void => {
     folder

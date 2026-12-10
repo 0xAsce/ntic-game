@@ -3,6 +3,7 @@ import type { Material, Object3D } from "three";
 import LoaderManager from "../../LoaderManager";
 import type { Tool } from "./tools";
 import { COLORS } from "../../colors";
+import { createWeaponModel, disposeWeaponModel } from "./ToolModel";
 
 const FLAME_MATERIAL = "TL_Flame";
 const FLICKER_AMOUNT = 0.1;
@@ -14,6 +15,7 @@ export default class ToolHolder {
   readonly #flameBounds = new Box3();
   #tool: Tool | null = null;
   #object: Object3D | null = null;
+  #ownsObject = false;
 
   constructor(hand: Object3D) {
     this.#hand = hand;
@@ -28,7 +30,10 @@ export default class ToolHolder {
     if (tool === this.#tool) return;
     this.#unequip();
 
-    const object = LoaderManager.instantiate("tools", tool.node);
+    const object =
+      tool.node === null
+        ? createWeaponModel(tool.id)
+        : LoaderManager.instantiate("tools", tool.node);
     object.traverse((child) => {
       if (child instanceof Mesh) child.castShadow = true;
     });
@@ -45,6 +50,7 @@ export default class ToolHolder {
     this.#hand.add(object);
     this.#tool = tool;
     this.#object = object;
+    this.#ownsObject = tool.node === null;
   }
 
   update(delta: number): void {
@@ -70,8 +76,10 @@ export default class ToolHolder {
     this.#light.position.set(0, 0, 0);
     this.#hand.add(this.#light);
     this.#object.removeFromParent();
+    if (this.#ownsObject) disposeWeaponModel(this.#object);
     this.#object = null;
     this.#tool = null;
+    this.#ownsObject = false;
   }
 
   #flameCenter(object: Object3D, target: Vector3): void {

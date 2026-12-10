@@ -1,0 +1,33 @@
+.panel {
+  max-width: min(390px, calc(100vw - 32px));
+  padding: 9px 12px;
+  border: 1px solid var(--hud-border);
+  border-radius: 9px;
+  background: var(--hud-panel);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 0.2);
+  font-size: 12px;
+  text-shadow: 0 1px 3px #000;
+}
+
+.title {
+  margin-bottom: 4px;
+  color: #f0c45a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tools {
+  line-height: 1.5;
+}
+
+.selected {
+  margin-top: 3px;
+  font-weight: 700;
+}
+
+.hint {
+  margin-top: 2px;
+  opacity: 0.8;
+}

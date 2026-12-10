@@ -180,7 +180,12 @@ const ASSETS = {
       nonMetallic: true,
     },
     campfire: { format: "gltf", url: "models/campfire/campfire.glb" },
-    explorer: { format: "gltf", url: "models/characters/character.glb" },
+    // Static mascot without skeleton or clips; fitted to the player capsule in PlayerModel
+    mascot: {
+      format: "gltf",
+      url: "models/characters/mascot.glb",
+      nonMetallic: true,
+    },
     tools: { format: "gltf", url: "models/tools/character_tools.glb" },
   },
   textures: {

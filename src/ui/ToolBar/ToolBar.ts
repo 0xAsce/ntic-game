@@ -20,7 +20,7 @@ export default class ToolBar extends UIComponent {
     const icons = renderToolIcons(source.tools);
     for (const tool of source.tools) {
       const icon = h("img", { className: styles.icon });
-      icon.src = icons[tool.id];
+      icon.src = icons[tool.id] ?? "";
       icon.alt = "";
       const slot = h(
         "div",

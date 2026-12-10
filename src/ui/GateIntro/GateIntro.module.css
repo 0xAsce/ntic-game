@@ -1,0 +1,33 @@
+.prompt {
+  position: fixed;
+  bottom: 42px;
+  left: 50%;
+  display: flex;
+  min-width: 290px;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 14px 22px;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 12px;
+  background: rgb(18 29 27 / 0.78);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.22);
+  text-align: center;
+  text-shadow: 0 1px 3px #000;
+  transform: translateX(-50%);
+}
+
+.prompt strong {
+  color: #e8d5a5;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+
+.prompt span {
+  font-size: 14px;
+}
+
+.prompt .controls {
+  color: rgb(255 255 255 / 0.72);
+  font-size: 12px;
+}
